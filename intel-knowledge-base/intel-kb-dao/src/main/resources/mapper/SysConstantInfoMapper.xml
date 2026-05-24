@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.example.intel.dao.mapper.SysConstantInfoMapper">
+
+    <select id="getConstant" resultType="com.example.intel.common.dto.constant.SysConstantInfoDTO">
+        select *
+          from sys_constant_info a
+         where a.const_type = #{constType}
+           and a.status = #{status}
+         order by a.sort_no
+    </select>
+
+    <select id="getConstants" resultType="com.example.intel.common.dto.constant.SysConstantInfoDTO">
+        select *
+        from sys_constant_info a
+        where a.status = #{status}
+        <if test="list != null and list.size() != 0">
+            and a.const_type in
+            <foreach collection="list" item="item" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        order by a.sort_no
+    </select>
+</mapper>

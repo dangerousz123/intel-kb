@@ -1,0 +1,44 @@
+{
+  "properties": {
+    "id": {
+      "type": "keyword"
+    },
+    "intelId": {
+      "type": "keyword"
+    },
+    "title": {
+      "type": "text",
+      "analyzer": "ik_max_word",
+      "search_analyzer": "ik_smart"
+    },
+    "summary": {
+      "type": "text",
+      "analyzer": "ik_max_word",
+      "search_analyzer": "ik_smart"
+    },
+    "zwnr": {
+      "type": "text",
+      "analyzer": "ik_max_word",
+      "search_analyzer": "ik_smart"
+    },
+    "sourceId": {
+      "type": "keyword"
+    },
+    "author": {
+      "type": "keyword"
+    },
+    "region": {
+      "type": "keyword"
+    },
+    "publishTime": {
+      "type": "date",
+      "format": "yyyy-MM-dd HH:mm:ss||strict_date_optional_time||epoch_millis"
+    },
+    "status": {
+      "type": "keyword"
+    },
+    "tagIds": {
+      "type": "keyword"
+    }
+  }
+}

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.example.intel.dao.mapper.IntelInfoMapper">
+
+    <select id="getPage" resultType="com.example.intel.common.dto.info.IntelInfoPageDTO">
+        select a.*,
+               b.tag_names,
+               c.const_name AS source_name,
+               a.es_status,
+               (case when a.es_status = '1' then '已推送' else '未推送' end) AS es_status_name
+          from intel_info a
+               left join (select * from sys_constant_info where const_type = 'source_type') c on c.const_code = a.source_id
+               left join (select ref.intel_id,
+                                 group_concat(nullif(tag.tag_name,'') SEPARATOR ',') AS tag_names
+                            from intel_info_tag_rel ref,
+                                 intel_tag tag
+                           where tag.id = ref.tag_id
+                        <if test="dto.tagList != null and dto.tagList.size() > 0">
+                            and ref.tag_id in
+                            <foreach collection="dto.tagList" separator="," item="item" open="(" close=")">
+                                #{item}
+                            </foreach>
+                        </if>
+                           group by ref.intel_id ) b on b.intel_id = a.id
+        <where>
+            <if test="dto.title != null and dto.title != ''">
+                and a.title = #{dto.title}
+            </if>
+            <if test="dto.sourceId != null and dto.sourceId != ''">
+                and a.source_id = #{dto.sourceId}
+            </if>
+            <if test="dto.publishStartTime != null and dto.publishStartTime != ''">
+                and a.publicTime >= #{dto.publishStartTime}
+                and a.publicTime <![CDATA[ <= ]]> #{dto.publishEndTime}
+            </if>
+            <if test="dto.author != null and dto.author != ''">
+                and a.author like concat('%',#{dto.author},'%')
+            </if>
+            <if test="dto.region != null and dto.region != ''">
+                and a.region like concat('%',#{dto.region},'%')
+            </if>
+
+        </where>
+        order by a.create_time desc,a.id
+    </select>
+
+    <select id="getTodayAddedCount" resultType="java.lang.Integer">
+        select count(1)
+          from intel_info a
+         where a.create_time >= curdate()
+           and a.create_time <![CDATA[ < ]]> curdate() + interval 1 day
+    </select>
+
+    <select id="getDetail" resultType="com.example.intel.common.dto.info.IntelInfoDTO">
+        select a.*
+          from intel_info a
+         where a.id = #{id}
+    </select>
+
+    <select id="queryPage" resultType="com.example.intel.common.dto.info.IntelInfoDTO">
+        select a.*,
+               c.file_path,
+                d.const_name AS source_name,
+                e.tag_ids AS tag_ids_str,
+                e.tag_names
+          from intel_info a
+               left join (select b.* from xt_fjys b where b.table_name = 'intel_info' and b.status = '1') c on c.fjbs = a.zw
+               left join (select * from sys_constant_info
+                           where const_type = 'source_type'
+                             and status = '1') d on d.const_code = a.source_id
+               left join (select rel.intel_id,
+                                 group_concat(rel.tag_id) AS tag_ids,
+                                 group_concat(t.tag_name) AS tag_names
+                            from intel_info_tag_rel rel,
+                                 intel_tag t
+                           where t.id = rel.tag_id
+                           group by rel.intel_id) e on e.intel_id = a.id
+         where a.es_status = '0'
+         order by a.id
+         limit ${offset}, ${pageSize}
+    </select>
+
+    <update id="updateEsStatus">
+        update intel_info
+           set es_status = #{statusSuccess}
+         where id in
+            <if test="list != null and list.size() > 0">
+                <foreach collection="list" item="item" separator="," open="(" close=")" >
+                    #{item.id}
+                </foreach>
+            </if>
+    </update>
+    
+    <select id="getListByIds" resultType="com.example.intel.common.dto.info.IntelInfoDTO">
+        select a.*,
+               c.file_path,
+               d.const_name AS source_name,
+               e.tag_ids AS tag_ids_str,
+               e.tag_names
+          from intel_info a
+               left join (select b.* from xt_fjys b where b.table_name = 'intel_info' and b.status = '1') c on c.fjbs = a.zw
+               left join (select * from sys_constant_info
+                           where const_type = 'source_type'
+                             and status = '1') d on d.const_code = a.source_id
+               left join (select rel.intel_id,
+                                 group_concat(rel.tag_id) AS tag_ids,
+                                 group_concat(t.tag_name) AS tag_names
+                            from intel_info_tag_rel rel,
+                                 intel_tag t
+                           where t.id = rel.tag_id
+                           group by rel.intel_id) e on e.intel_id = a.id
+         where a.id in
+            <foreach collection="ids" separator="," item="item" open="(" close=")">
+                #{item}
+            </foreach>
+         order by a.id
+    </select>
+</mapper>

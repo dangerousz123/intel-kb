@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.example.intel.dao.mapper.IntelTagMapper">
+
+    <select id="selectByTagCode" resultType="com.example.intel.dao.entity.IntelTag">
+        select a.*
+          from intel_tag a
+         where a.tag_code = #{tagCode}
+    </select>
+
+    <select id="getPage" resultType="com.example.intel.common.dto.tag.TagPageDTO">
+        select a.*,
+               b.const_name AS status_name,
+               c.const_name AS tag_type_name
+          from intel_tag a
+               left join (select * from sys_constant_info where const_type = 'intel_status' and status = '1') b on b.const_code = a.status
+               left join (select * from sys_constant_info where const_type = 'intel_tag_type' and status = '1') c on c.const_code = a.tag_type
+          <where>
+              <if test="dto.tagCode != null and dto.tagCode != ''">
+                  and a.tag_code like concat('%',#{dto.tagCode},'%')
+              </if>
+              <if test="dto.tagName != null and dto.tagName != ''">
+                  and a.tag_name like concat('%',#{dto.tagName},'%')
+              </if>
+              <if test="dto.tagType != null and dto.tagType != ''">
+                  and a.tag_type like concat('%',#{dto.tagType},'%')
+              </if>
+              <if test="dto.status != null and dto.status != ''">
+                  and a.status = #{dto.status}
+              </if>
+          </where>
+        order by a.create_time desc, a.id
+    </select>
+
+    <select id="getTodayAddedCount" resultType="java.lang.Integer">
+        select count(1)
+          from intel_tag a
+         where a.create_time >= curdate()
+           and a.create_time <![CDATA[ < ]]> curdate() + interval 1 day
+    </select>
+
+    <select id="getDetail" resultType="com.example.intel.common.dto.tag.IntelTagDTO">
+        select a.*,
+                c.const_name AS tag_type_name
+          from intel_tag a
+               left join (select * from sys_constant_info where const_type = 'intel_tag_type' and status = '1') c on c.const_code = a.tag_type
+         where a.id = #{id}
+    </select>
+
+    <select id="selectExportList" resultType="com.example.intel.common.dto.tag.TagPageDTO">
+        select a.*,
+        b.const_name AS status_name,
+        c.const_name AS tag_type_name
+        from intel_tag a
+        left join (select * from sys_constant_info where const_type = 'intel_status' and status = '1') b on b.const_code = a.status
+        left join (select * from sys_constant_info where const_type = 'intel_tag_type' and status = '1') c on c.const_code = a.tag_type
+        <where>
+            <if test="dto.tagCode != null and dto.tagCode != ''">
+                and a.tag_code like concat('%',#{dto.tagCode},'%')
+            </if>
+            <if test="dto.tagName != null and dto.tagName != ''">
+                and a.tag_name like concat('%',#{dto.tagName},'%')
+            </if>
+            <if test="dto.tagType != null and dto.tagType != ''">
+                and a.tag_type like concat('%',#{dto.tagType},'%')
+            </if>
+            <if test="dto.status != null and dto.status != ''">
+                and a.status = #{dto.status}
+            </if>
+        </where>
+        order by a.create_time desc, a.id
+    </select>
+
+</mapper>

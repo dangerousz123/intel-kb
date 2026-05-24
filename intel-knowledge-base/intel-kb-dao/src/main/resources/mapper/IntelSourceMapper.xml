@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.example.intel.dao.mapper.IntelSourceMapper">
+    <select id="getPage" resultType="com.example.intel.common.dto.source.SourcePageDTO">
+        select a.*,
+               (case when a.status = '1' then '有效' else '无效' end) AS status_name,
+               b.const_name AS source_type_name
+          from intel_source a
+               left join (select * from sys_constant_info where const_type = 'source_type' and status = '1') b on b.const_code = a.source_type
+         <where>
+             <if test="dto.sourceCode != null and dto.sourceCode != '' ">
+                 and a.source_code like concat('%',#{dto.sourceCode},'%')
+             </if>
+             <if test="dto.sourceName != null and dto.sourceName != ''">
+                 and a.source_name like concat('%',#{dto.sourceName},'%')
+             </if>
+             <if test="dto.sourceType != null and dto.sourceType != ''">
+                 and a.source_type = #{dto.sourceType}
+             </if>
+             <if test="dto.sourceUrl != null and dto.sourceUrl != ''">
+                 and a.source_url like concat('%',#{dto.sourceUrl},'%')
+             </if>
+             <if test="dto.status != null and dto.status != ''">
+                 and a.status = #{dto.status}
+             </if>
+         </where>
+         order by a.create_time desc, a.id
+    </select>
+
+    <select id="selectBySourceCode" resultType="com.example.intel.dao.entity.IntelSource">
+        select a.*
+          from intel_source a
+         where a.source_code = #{sourceCode}
+    </select>
+
+    <select id="getTodayAddedCount" resultType="java.lang.Integer">
+        select count(1)
+          from intel_source a
+         where a.create_time >= curdate()
+           and a.create_time <![CDATA[ < ]]> curdate() + interval 1 day
+    </select>
+
+    <select id="getDetail" resultType="com.example.intel.common.dto.source.IntelSourceDTO">
+        select a.*,
+               b.const_name AS status_name,
+               c.const_name AS source_type_name,
+               u.username AS create_user_name,
+               u2.username AS update_user_name
+          from intel_source a
+               left join sys_user u on u.user_code = a.create_user
+               left join sys_user u2 on u2.user_code = a.update_user
+               left join (select const_code, const_name
+                            from sys_constant_info
+                           where const_type = 'intel_status') b on b.const_code = a.status
+               left join (select const_code, const_name
+                            from sys_constant_info
+                           where const_type = 'source_type') c on c.const_code = a.source_type
+         where a.id = #{id}
+    </select>
+
+    <select id="selectExportList" resultType="com.example.intel.common.dto.source.SourcePageDTO">
+        select a.*,
+               (case when a.status = '1' then '有效' else '无效' end) AS status_name,
+               b.const_name AS source_type_name
+          from intel_source a
+               left join (select *
+                            from sys_constant_info
+                           where const_type = 'source_type' and status = '1') b on b.const_code = a.source_type
+        <where>
+            <if test="dto.sourceCode != null and dto.sourceCode != '' ">
+                and a.source_code like concat('%',#{dto.sourceCode},'%')
+            </if>
+            <if test="dto.sourceName != null and dto.sourceName != ''">
+                and a.source_name like concat('%',#{dto.sourceName},'%')
+            </if>
+            <if test="dto.sourceType != null and dto.sourceType != ''">
+                and a.source_type = #{dto.sourceType}
+            </if>
+            <if test="dto.sourceUrl != null and dto.sourceUrl != ''">
+                and a.source_url like concat('%',#{dto.sourceUrl},'%')
+            </if>
+            <if test="dto.status != null and dto.status != ''">
+                and a.status = #{dto.status}
+            </if>
+        </where>
+        order by a.create_time desc, a.id
+    </select>
+</mapper>

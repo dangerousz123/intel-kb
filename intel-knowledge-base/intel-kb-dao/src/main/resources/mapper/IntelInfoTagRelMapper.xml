@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.example.intel.dao.mapper.IntelInfoTagRelMapper">
+
+    <select id="getTagRel" resultType="java.lang.Long">
+        select a.tag_id
+          from intel_info_tag_rel a
+         where a.intel_id = #{id}
+    </select>
+
+    <delete id="deleteByIntelId">
+        delete intel_info_tag_rel where intel_id = #{id}
+    </delete>
+</mapper>
